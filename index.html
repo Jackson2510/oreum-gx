@@ -391,38 +391,52 @@
   </div>
 </div>
 
-<!-- 모달 3: 회원 등록/수정 -->
-<div class="modal-overlay" id="modal-member-edit">
+<!-- 모달 2-1: 개설 수업 수정 -->
+<div class="modal-overlay" id="modal-class-edit">
   <div class="modal-box">
-    <div class="modal-title"><span id="member-modal-title">회원 정보 관리</span><button type="button" class="btn-sub btn-sm" onclick="closeModal('modal-member-edit')">닫기</button></div>
-    <input type="hidden" id="edit-m-id">
-    <div style="display:flex; gap:6px;"><input type="text" id="edit-m-name" placeholder="실명" style="flex:1;"><input type="text" id="edit-m-nick" placeholder="호칭/닉네임" style="flex:1;"></div>
+    <div class="modal-title"><span>✏️ 개설 수업 수정</span><button type="button" class="btn-sub btn-sm" onclick="closeModal('modal-class-edit')">닫기</button></div>
+    <input type="hidden" id="edit-c-id">
     <div style="display:flex; gap:6px;">
-      <select id="edit-m-gender" style="flex:1;"><option value="여">여성</option><option value="남">남성</option></select>
-      <select id="edit-m-prog" style="flex:1.4;"><option value="both">통합 (필라+하이)</option><option value="pilates">필라테스 전용</option><option value="hyrox">하이록스 전용</option></select>
-    </div>
-    <input type="tel" id="edit-m-phone" placeholder="전화번호 (숫자만)">
-    
-    <div style="background:#fefce8; border:1px solid #fde047; border-radius:12px; padding:12px; margin-bottom:12px;">
-      <div style="font-size:13px; font-weight:800; color:#854d0e; margin-bottom:8px;">🎟️ 누적/잔여 횟수 & 유효기간</div>
-      <div style="display:flex; gap:6px;">
-        <div style="flex:1;"><label>누적 횟수(마스터용)</label><input type="number" id="edit-m-tot" placeholder="총횟수" oninput="syncMasterLvFromTot()"></div>
-        <div style="flex:1;"><label>현재 잔여횟수</label><input type="number" id="edit-m-rem" placeholder="잔여횟수"></div>
+      <div style="flex:1;">
+        <label>종목</label>
+        <select id="edit-c-category" style="font-weight:800;">
+          <option value="pilates">🩷 필라테스</option>
+          <option value="hyrox">💙 하이록스</option>
+        </select>
       </div>
-      <div style="display:flex; gap:5px; margin-bottom:10px; flex-wrap:wrap;">
-        <button type="button" class="btn-sub btn-sm" onclick="quickAddTicket(10, 40)">+10회(40일)</button>
-        <button type="button" class="btn-sub btn-sm" onclick="quickAddTicket(20, 80)">+20회(80일)</button>
-        <button type="button" class="btn-sub btn-sm" onclick="quickAddTicket(30, 120)">+30회(120일)</button>
-        <button type="button" class="btn-sub btn-sm" onclick="quickAddTicket(1, 0)">+1회</button>
-        <button type="button" class="btn-sub btn-sm" onclick="quickAddTicket(-1, 0)">-1회(차감)</button>
-      </div>
-      <label>유효기간 만료일</label>
-      <input type="date" id="edit-m-expiry" style="margin-bottom:8px;">
-      <div style="display:flex; gap:6px;">
-        <button type="button" class="btn-indigo btn-sm" style="flex:1;" onclick="addExpiryDays(10)">+10일 연장</button>
-        <button type="button" class="btn-green btn-sm" style="flex:1;" onclick="addExpiryDays(40)">+40일 연장</button>
+      <div style="flex:1.4;">
+        <label>수업명</label>
+        <input type="text" id="edit-c-title" placeholder="수업명">
       </div>
     </div>
+    <div style="display:flex; gap:6px;">
+      <div style="flex:1;">
+        <label>날짜</label>
+        <input type="date" id="edit-c-date">
+      </div>
+      <div style="flex:1;">
+        <label>시간</label>
+        <input type="time" id="edit-c-time">
+      </div>
+    </div>
+    <div style="display:flex; gap:6px;">
+      <div style="flex:1.2;">
+        <label>담당 선생님</label>
+        <input type="text" id="edit-c-instructor" list="staff-datalist" placeholder="선생님 이름">
+      </div>
+      <div style="flex:0.8;">
+        <label>최대 정원</label>
+        <input type="number" id="edit-c-max" min="1">
+      </div>
+    </div>
+    <label>예약 마감 기준</label>
+    <select id="edit-c-cutoff">
+      <option value="2">2시간 전 마감</option>
+      <option value="1">1시간 전 마감</option>
+    </select>
+    <button type="button" onclick="saveClassEditModal()">수업 수정 저장하기</button>
+  </div>
+</div>
 
     <div style="background:#f8fafc; border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:12px;">
       <div style="font-size:13px; font-weight:800; color:var(--primary); margin-bottom:8px;">🛡️ 마스터 & 시즌 레벨 확인/조정</div>
@@ -476,11 +490,13 @@
       </div>
       <input type="hidden" id="admin-chat-selected-id">
       <div style="position:relative; margin-bottom:6px;">
-        <input type="text" id="admin-chat-member-search" placeholder="회원 이름 또는 전화번호 입력..." style="margin-bottom:4px;" oninput="filterAdminChatMembers()" onfocus="filterAdminChatMembers()">
-        <div id="admin-chat-search-results" style="display:none; max-height:220px; overflow-y:auto; background:#fff; border:1.5px solid var(--primary); border-radius:10px; padding:4px; box-shadow:0 6px 16px rgba(0,0,0,0.18); position:absolute; width:100%; z-index:100;"></div>
+        <input type="text" id="admin-chat-member-search" placeholder="🔍 이름/번호 검색 (아래 스크롤 목록 동시 연동)" style="margin-bottom:6px;" oninput="filterAdminChatMembers()">
+        <select id="admin-chat-member-select" style="margin-bottom:4px; font-size:13px;" onchange="if(this.value) selectAdminChatMember(this.value)">
+          <option value="">- 전체 회원 스크롤 선택 -</option>
+        </select>
+        <div id="admin-chat-search-results" style="display:none; max-height:220px; overflow-y:auto; background:#fff; border:1.5px solid var(--primary); border-radius:10px; padding:4px; box-shadow:0 6px 16px rgba(0,0,0,0.18); position:absolute; top:44px; width:100%; z-index:100;"></div>
       </div>
-      <div id="admin-chat-selected-badge" style="font-size:12px; font-weight:800; color:var(--primary); background:#f1f5f3; padding:6px 10px; border-radius:8px; margin-bottom:4px;">대화 상대를 검색해서 선택하세요.</div>
-    </div>
+      <div id="admin-chat-selected-badge" style="font-size:12px; font-weight:800; color:var(--primary); background:#f1f5f3; padding:6px 10px; border-radius:8px; margin-bottom:4px;">대화 상대를 검색하거나 아래 목록에서 선택하세요.</div>
     <div class="kakao-room" id="kakao-chat-box"></div>
     <div style="display:flex; gap:6px;">
       <input type="text" id="chat-input-text" placeholder="메시지를 입력하세요..." style="margin-bottom:0; flex:1;" onkeydown="if(event.key==='Enter') sendChatMessage()">
@@ -1170,7 +1186,7 @@
     renderCalendar("admin");
   }
 
-  async function renderAdminClassesForDate(ds) {
+async function renderAdminClassesForDate(ds) {
     document.getElementById("admin-selected-date-label").innerText = ds;
     const box = document.getElementById("admin-class-list"); box.innerHTML="";
     const dc = monthClassesCache.filter(c=>c.date===ds).sort((a,b)=>a.time.localeCompare(b.time));
@@ -1198,14 +1214,19 @@
           </div>
           <div style="text-align:center; font-size:14px; font-weight:900; color:#0f172a; margin-top:8px;">담당: ${c.instructor || '미정'} 선생님</div>
           <div class="accordion-body" id="acc-${c.id}">
-            ${bl.length ? bl.map(b=>`<div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;background:#f8fafc;padding:6px 8px;margin-bottom:4px;border-radius:6px;"><span>👤 ${b.memberName}</span><button class="btn-danger btn-sm" onclick="adminCancelBooking('${b.id}','${c.id}','${b.memberId}')">직권취소</button></div>`).join("") : "<p style='font-size:11px; color:#64748b; margin-bottom:6px;'>예약자가 없습니다.</p>"}
-            <div style="display:flex; gap:6px; margin-top:8px;">
-              <select id="prx-${c.id}" style="flex:1; font-size:12px; margin-bottom:0;"><option value="">- 대리예약 회원선택 -</option>${allMembersCache.map(m=>`<option value="${m.id}">${m.name} (잔여 ${m.remainingSessions||0}회)</option>`).join("")}</select>
-              <button class="btn-indigo btn-sm" onclick="adminProxyBook('${c.id}')">대리예약</button>
+            ${bl.length ? bl.map(b=>`<div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;background:#f8fafc;padding:6px 8px;margin-bottom:4px;border-radius:6px;"><span>👤 ${b.memberName}</span><button type="button" class="btn-danger btn-sm" onclick="adminCancelBooking('${b.id}','${c.id}','${b.memberId}')">직권취소</button></div>`).join("") : "<p style='font-size:11px; color:#64748b; margin-bottom:6px;'>예약자가 없습니다.</p>"}
+            <div style="margin-top:8px; background:#f8fafc; padding:8px; border-radius:8px; border:1px solid #e2e8f0;">
+              <div style="font-size:11px; font-weight:800; color:#475569; margin-bottom:4px;">👤 대리예약 (이름 검색 또는 스크롤 선택)</div>
+              <input type="text" id="prx-search-${c.id}" placeholder="🔍 회원 이름/번호 검색..." style="font-size:12px; padding:7px 10px; margin-bottom:6px;" oninput="filterProxyMembers('${c.id}')">
+              <div style="display:flex; gap:6px;">
+                <select id="prx-${c.id}" style="flex:1; font-size:12px; margin-bottom:0; padding:8px;"><option value="">- 전체 회원 스크롤 선택 (${allMembersCache.length}명) -</option>${allMembersCache.map(m=>`<option value="${m.id}">${m.name} (${(m.phone||'').slice(-4)}) · 잔여 ${m.remainingSessions||0}회</option>`).join("")}</select>
+                <button type="button" class="btn-indigo btn-sm" onclick="adminProxyBook('${c.id}')">대리예약</button>
+              </div>
             </div>
             <div style="display:flex; gap:6px; margin-top:8px;">
-              <button class="btn-sub btn-sm" style="flex:1;" onclick="db.collection('${COL_CLASSES}').doc('${c.id}').update({status:'${c.status==='open'?'closed':'open'}'}).then(()=>renderCalendar('admin'))">${c.status==='open'?'폐강처리':'다시열기'}</button>
-              <button class="btn-danger btn-sm" style="flex:1;" onclick="if(confirm('이 수업을 삭제하시겠습니까?')) db.collection('${COL_CLASSES}').doc('${c.id}').delete().then(()=>renderCalendar('admin'))">수업삭제</button>
+              <button type="button" class="btn-green btn-sm" style="flex:1;" onclick="openEditClassModal('${c.id}')">수업수정</button>
+              <button type="button" class="btn-sub btn-sm" style="flex:1;" onclick="db.collection('${COL_CLASSES}').doc('${c.id}').update({status:'${c.status==='open'?'closed':'open'}'}).then(()=>renderCalendar('admin'))">${c.status==='open'?'폐강처리':'다시열기'}</button>
+              <button type="button" class="btn-danger btn-sm" style="flex:1;" onclick="if(confirm('이 수업을 삭제하시겠습니까?')) db.collection('${COL_CLASSES}').doc('${c.id}').delete().then(()=>renderCalendar('admin'))">수업삭제</button>
             </div>
           </div>
         </div>`;
@@ -1221,6 +1242,88 @@
     }
     box.innerHTML = html;
   }
+
+  function filterProxyMembers(cid) {
+    const q = (document.getElementById(`prx-search-${cid}`)?.value || "").trim().toLowerCase();
+    const sel = document.getElementById(`prx-${cid}`);
+    if (!sel) return;
+    const matches = q
+      ? allMembersCache.filter(m => (m.name || "").toLowerCase().includes(q) || (m.phone || "").includes(q))
+      : allMembersCache;
+
+    if (!matches.length) {
+      sel.innerHTML = `<option value="">일치하는 회원이 없습니다</option>`;
+      return;
+    }
+    const headerOpt = q
+      ? (matches.length === 1 ? "" : `<option value="">- 검색 결과 ${matches.length}명 선택 -</option>`)
+      : `<option value="">- 전체 회원 스크롤 선택 (${allMembersCache.length}명) -</option>`;
+    sel.innerHTML = headerOpt + matches.map(m =>
+      `<option value="${m.id}">${m.name} (${(m.phone||'').slice(-4)}) · 잔여 ${m.remainingSessions||0}회</option>`
+    ).join("");
+  }
+
+  function openEditClassModal(cid) {
+    const c = monthClassesCache.find(x => x.id === cid);
+    if (!c) return alert("수업 정보를 찾을 수 없습니다.");
+    document.getElementById("edit-c-id").value = c.id;
+    document.getElementById("edit-c-category").value = c.category || "pilates";
+    document.getElementById("edit-c-title").value = c.title || "";
+    document.getElementById("edit-c-instructor").value = c.instructor || "";
+    document.getElementById("edit-c-date").value = c.date || selectedDateStr;
+    document.getElementById("edit-c-time").value = c.time || "19:00";
+    document.getElementById("edit-c-max").value = c.maxCapacity || 8;
+    document.getElementById("edit-c-cutoff").value = String(c.cutoffHours || 1);
+    openModal("modal-class-edit");
+  }
+
+  async function saveClassEditModal() {
+    const id = document.getElementById("edit-c-id").value;
+    const category = document.getElementById("edit-c-category").value;
+    const title = document.getElementById("edit-c-title").value.trim();
+    const instructor = document.getElementById("edit-c-instructor").value.trim();
+    const date = document.getElementById("edit-c-date").value;
+    const time = document.getElementById("edit-c-time").value;
+    const maxCapacity = Math.max(1, Number(document.getElementById("edit-c-max").value) || 8);
+    const cutoffHours = Number(document.getElementById("edit-c-cutoff").value) || 1;
+
+    if (!title || !instructor || !date || !time) {
+      return alert("수업명, 담당 선생님, 날짜, 시간을 모두 입력해주세요.");
+    }
+
+    try {
+      await db.collection(COL_CLASSES).doc(id).update({
+        category, title, instructor, date, time, maxCapacity, cutoffHours
+      });
+
+      const bSnap = await db.collection(COL_BOOKINGS).where("classId", "==", id).get();
+      if (!bSnap.empty) {
+        const batch = db.batch();
+        bSnap.docs.forEach(doc => {
+          batch.update(doc.ref, {
+            classDate: date,
+            classTime: time,
+            classCategory: category,
+            classTitle: title,
+            instructor
+          });
+        });
+        await batch.commit();
+      }
+
+      await addAuditLog("수업 수정", `${date} ${time} ${title} (${instructor}, 정원 ${maxCapacity}명)`);
+      closeModal("modal-class-edit");
+      selectedDateStr = date;
+      const dt = new Date(date + "T00:00:00");
+      calYear = dt.getFullYear();
+      calMonth = dt.getMonth();
+      alert("수업 정보가 수정되었습니다!");
+      await renderCalendar("admin");
+      if (currentUser?.role === "master" && typeof loadAdminDataCenter === "function") loadAdminDataCenter();
+    } catch (e) {
+      alert("수업 수정 중 오류: " + e.message);
+    }
+  }  
 
   async function adminProxyBook(cid) {
     const mid = document.getElementById(`prx-${cid}`).value; if(!mid) return;
@@ -1346,6 +1449,26 @@
     }
   }
 
+function renderAdminChatMemberSelect(q = "") {
+    const sel = document.getElementById("admin-chat-member-select");
+    if (!sel) return;
+    const curId = document.getElementById("admin-chat-selected-id").value;
+    const matches = q
+      ? allMembersCache.filter(m => (m.name || "").toLowerCase().includes(q) || (m.phone || "").includes(q))
+      : allMembersCache;
+
+    if (!matches.length) {
+      sel.innerHTML = `<option value="">일치하는 회원이 없습니다</option>`;
+      return;
+    }
+    const headerText = q
+      ? `- 검색 결과 ${matches.length}명 (스크롤 선택) -`
+      : `- 전체 회원 스크롤 선택 (${allMembersCache.length}명) -`;
+    sel.innerHTML = `<option value="">${headerText}</option>` + matches.map(m =>
+      `<option value="${m.id}" ${m.id === curId ? "selected" : ""}>${m.name} (${m.phone || ''})</option>`
+    ).join("");
+  }
+
   async function openMessengerModal(preselectMemberId = null) {
     openModal("modal-messenger");
     if (currentUser.role === "member") {
@@ -1358,6 +1481,7 @@
       await loadAllMembersCache();
       document.getElementById("admin-chat-member-search").value = "";
       document.getElementById("admin-chat-search-results").style.display = "none";
+      renderAdminChatMemberSelect("");
       if (preselectMemberId) {
         selectAdminChatMember(preselectMemberId);
       } else {
@@ -1366,7 +1490,7 @@
           selectAdminChatMember(curId);
         } else {
           document.getElementById("admin-chat-selected-id").value = "";
-          document.getElementById("admin-chat-selected-badge").innerText = "대화 상대를 검색해서 선택하세요.";
+          document.getElementById("admin-chat-selected-badge").innerText = "대화 상대를 검색하거나 아래 목록에서 선택하세요.";
           loadChatRoomMessages();
         }
       }
@@ -1376,6 +1500,7 @@
   function filterAdminChatMembers() {
     const q = (document.getElementById("admin-chat-member-search").value || "").trim().toLowerCase();
     const resBox = document.getElementById("admin-chat-search-results");
+    renderAdminChatMemberSelect(q);
     if (!q) {
       resBox.style.display = "none";
       return;
@@ -1402,9 +1527,12 @@
     document.getElementById("admin-chat-selected-id").value = m.id;
     document.getElementById("admin-chat-member-search").value = "";
     document.getElementById("admin-chat-search-results").style.display = "none";
+    renderAdminChatMemberSelect("");
+    const sel = document.getElementById("admin-chat-member-select");
+    if (sel) sel.value = m.id;
     document.getElementById("admin-chat-selected-badge").innerText = `💬 현재 대화 상대: ${m.name} (${m.phone})`;
     loadChatRoomMessages();
-  }
+  }  
 
   async function loadChatRoomMessages() {
     const box = document.getElementById("kakao-chat-box");
