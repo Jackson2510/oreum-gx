@@ -67,6 +67,11 @@
     .pixel-master { animation: pixelBounce 0.85s steps(2, end) infinite; }
     .pixel-pet { animation: pixelBounce 0.65s steps(2, end) infinite; }
 
+    @keyframes badgePulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.14); }
+    }
+
     .btn-level-guide {
       background: #1e293b; color: #fde047; border: 2px solid #eab308;
       padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 800;
@@ -107,12 +112,15 @@
     .modal-title { font-size: 16px; font-weight: 800; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
 
     .floating-letter-btn { position: fixed; bottom: 20px; right: max(18px, calc(50% - 215px)); background: linear-gradient(135deg, #fde047 0%, #eab308 100%); color: #422006; padding: 12px 16px; border-radius: 30px; font-weight: 900; font-size: 13px; box-shadow: 0 6px 20px rgba(202, 138, 4, 0.35); cursor: pointer; z-index: 900; display: none; align-items: center; gap: 6px; border: 2px solid #fff; }
-    .unread-badge { background: #dc2626; color: #fff; font-size: 11px; padding: 2px 6px; border-radius: 12px; font-weight: 900; }
+    .unread-badge { background: #dc2626; color: #fff; font-size: 11px; padding: 2px 7px; border-radius: 12px; font-weight: 900; line-height: 1.2; display: inline-block; }
+    .unread-badge.has-unread { animation: badgePulse 1.2s ease-in-out infinite; }
     .kakao-room { background: #d6e4dc; border-radius: 14px; padding: 12px; height: 320px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
-    .msg-row { display: flex; flex-direction: column; max-width: 82%; }
+    .msg-row { display: flex; flex-direction: column; max-width: 84%; }
     .msg-row.mine { align-self: flex-end; align-items: flex-end; }
     .msg-row.theirs { align-self: flex-start; align-items: flex-start; }
     .msg-sender { font-size: 11px; font-weight: 700; color: #334155; margin-bottom: 2px; }
+    .msg-bubble-wrap { display: flex; align-items: flex-end; gap: 5px; max-width: 100%; }
+    .msg-unread-one { font-size: 11px; font-weight: 900; color: #d97706; line-height: 1; margin-bottom: 3px; flex-shrink: 0; }
     .msg-bubble { padding: 9px 12px; border-radius: 12px; font-size: 13px; line-height: 1.4; word-break: break-word; box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
     .msg-row.mine .msg-bubble { background: #fef08a; color: #1e293b; border-top-right-radius: 2px; }
     .msg-row.theirs .msg-bubble { background: #ffffff; color: #1e293b; border-top-left-radius: 2px; }
@@ -438,6 +446,39 @@
   </div>
 </div>
 
+<!-- 모달 3: 회원 등록/수정 -->
+<div class="modal-overlay" id="modal-member-edit">
+  <div class="modal-box">
+    <div class="modal-title"><span id="member-modal-title">회원 정보 관리</span><button type="button" class="btn-sub btn-sm" onclick="closeModal('modal-member-edit')">닫기</button></div>
+    <input type="hidden" id="edit-m-id">
+    <div style="display:flex; gap:6px;"><input type="text" id="edit-m-name" placeholder="실명" style="flex:1;"><input type="text" id="edit-m-nick" placeholder="호칭/닉네임" style="flex:1;"></div>
+    <div style="display:flex; gap:6px;">
+      <select id="edit-m-gender" style="flex:1;"><option value="여">여성</option><option value="남">남성</option></select>
+      <select id="edit-m-prog" style="flex:1.4;"><option value="both">통합 (필라+하이)</option><option value="pilates">필라테스 전용</option><option value="hyrox">하이록스 전용</option></select>
+    </div>
+    <input type="tel" id="edit-m-phone" placeholder="전화번호 (숫자만)">
+    
+    <div style="background:#fefce8; border:1px solid #fde047; border-radius:12px; padding:12px; margin-bottom:12px;">
+      <div style="font-size:13px; font-weight:800; color:#854d0e; margin-bottom:8px;">🎟️ 누적/잔여 횟수 & 유효기간</div>
+      <div style="display:flex; gap:6px;">
+        <div style="flex:1;"><label>누적 횟수(마스터용)</label><input type="number" id="edit-m-tot" placeholder="총횟수" oninput="syncMasterLvFromTot()"></div>
+        <div style="flex:1;"><label>현재 잔여횟수</label><input type="number" id="edit-m-rem" placeholder="잔여횟수"></div>
+      </div>
+      <div style="display:flex; gap:5px; margin-bottom:10px; flex-wrap:wrap;">
+        <button type="button" class="btn-sub btn-sm" onclick="quickAddTicket(10, 40)">+10회(40일)</button>
+        <button type="button" class="btn-sub btn-sm" onclick="quickAddTicket(20, 80)">+20회(80일)</button>
+        <button type="button" class="btn-sub btn-sm" onclick="quickAddTicket(30, 120)">+30회(120일)</button>
+        <button type="button" class="btn-sub btn-sm" onclick="quickAddTicket(1, 0)">+1회</button>
+        <button type="button" class="btn-sub btn-sm" onclick="quickAddTicket(-1, 0)">-1회(차감)</button>
+      </div>
+      <label>유효기간 만료일</label>
+      <input type="date" id="edit-m-expiry" style="margin-bottom:8px;">
+      <div style="display:flex; gap:6px;">
+        <button type="button" class="btn-indigo btn-sm" style="flex:1;" onclick="addExpiryDays(10)">+10일 연장</button>
+        <button type="button" class="btn-green btn-sm" style="flex:1;" onclick="addExpiryDays(40)">+40일 연장</button>
+      </div>
+    </div>
+
     <div style="background:#f8fafc; border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:12px;">
       <div style="font-size:13px; font-weight:800; color:var(--primary); margin-bottom:8px;">🛡️ 마스터 & 시즌 레벨 확인/조정</div>
       <div style="display:flex; gap:6px;">
@@ -467,7 +508,7 @@
   </div>
 </div>
 
-<!-- 모달 5: 쪽지함 (단체 공지 & 1:1 대화 완벽 작동) -->
+<!-- 모달 5: 쪽지함 (단체 공지 & 1:1 대화 & 카톡식 읽음 확인) -->
 <div class="modal-overlay" id="modal-messenger">
   <div class="modal-box">
     <div class="modal-title"><span id="msg-modal-title">✉️ 오름 톡 (선생님께 쪽지)</span><button type="button" class="btn-sub btn-sm" onclick="closeModal('modal-messenger')">닫기</button></div>
@@ -486,7 +527,10 @@
       </div>
       <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:5px;">
         <label style="margin-bottom:0;">1:1 대화할 회원 검색</label>
-        <button type="button" style="background:#fee2e2; color:#dc2626; border:1px solid #fca5a5; font-size:11px; padding:4px 8px; border-radius:6px; font-weight:800; cursor:pointer; width:auto;" onclick="showReceivedMessages()">📥 받은 쪽지 확인</button>
+        <button type="button" style="background:#fee2e2; color:#dc2626; border:1px solid #fca5a5; font-size:11px; padding:4px 8px; border-radius:6px; font-weight:800; cursor:pointer; width:auto; display:inline-flex; align-items:center; gap:4px;" onclick="showReceivedMessages()">
+          <span>📥 받은 쪽지 확인</span>
+          <span class="unread-badge" id="admin-received-badge" style="display:none; font-size:10px; padding:1px 5px;">0</span>
+        </button>
       </div>
       <input type="hidden" id="admin-chat-selected-id">
       <div style="position:relative; margin-bottom:6px;">
@@ -497,6 +541,7 @@
         <div id="admin-chat-search-results" style="display:none; max-height:220px; overflow-y:auto; background:#fff; border:1.5px solid var(--primary); border-radius:10px; padding:4px; box-shadow:0 6px 16px rgba(0,0,0,0.18); position:absolute; top:44px; width:100%; z-index:100;"></div>
       </div>
       <div id="admin-chat-selected-badge" style="font-size:12px; font-weight:800; color:var(--primary); background:#f1f5f3; padding:6px 10px; border-radius:8px; margin-bottom:4px;">대화 상대를 검색하거나 아래 목록에서 선택하세요.</div>
+    </div>
     <div class="kakao-room" id="kakao-chat-box"></div>
     <div style="display:flex; gap:6px;">
       <input type="text" id="chat-input-text" placeholder="메시지를 입력하세요..." style="margin-bottom:0; flex:1;" onkeydown="if(event.key==='Enter') sendChatMessage()">
@@ -518,12 +563,25 @@
   const db = firebase.firestore();
 
   const COL_SETTINGS = "oreum_gx_settings", COL_ADMINS = "oreum_gx_admins", COL_MEMBERS = "oreum_gx_members", COL_CLASSES = "oreum_gx_classes", COL_BOOKINGS = "oreum_gx_bookings", COL_MESSAGES = "oreum_gx_messages", COL_AUDIT = "oreum_gx_audit_logs", STORAGE_KEY = "oreum_gx_auth_v1";
+  const BASE_TITLE = "오름 (OREUM GX) - 필라테스 & 하이록스";
 
   let appSettings = { currentSeason: "" };
   let currentUser = null;
   let calYear = new Date().getFullYear(), calMonth = new Date().getMonth();
   let selectedDateStr = formatDate(new Date());
   let multiSelectedDates = new Set(), allMembersCache = [], monthClassesCache = [], staffListCache = [];
+  let unreadUnsubscribe = null, chatRoomUnsubscribe = null;
+  let unreadByMemberMap = {};
+  let totalUnreadCount = 0;
+
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
 
   function getDefaultSeasonName() {
     const m = new Date().getMonth() + 1, y = new Date().getFullYear();
@@ -582,7 +640,7 @@
     }
 
     if (type === "master") {
-      const size = 108 + (lv * 3.5); 
+      const size = 108 + (lv * 3.5);
       const scale = 1.15 + (lv * 0.02);
       return `<img src="./images/${fileName}" class="${animClass}" style="width:${size}px; height:${size}px; object-fit:contain; transform:scale(${scale}); transform-origin:center center;" alt="마스터 ${lv}단계">`;
     } else {
@@ -708,13 +766,92 @@
     enterAdminView();
   }
 
-  function logout() { currentUser=null; localStorage.removeItem(STORAGE_KEY); location.reload(); }
+  function logout() {
+    if (unreadUnsubscribe) { unreadUnsubscribe(); unreadUnsubscribe = null; }
+    if (chatRoomUnsubscribe) { chatRoomUnsubscribe(); chatRoomUnsubscribe = null; }
+    currentUser = null;
+    localStorage.removeItem(STORAGE_KEY);
+    location.reload();
+  }
+
+  // ==================== 실시간 새 쪽지 알림 리스너 (카톡 스타일 배지) ====================
+  function updateUnreadBadgeUI(count) {
+    totalUnreadCount = count;
+    const badge = document.getElementById("floating-unread-cnt");
+    const recBadge = document.getElementById("admin-received-badge");
+    const labelText = count > 99 ? "99+" : String(count);
+
+    if (badge) {
+      if (count > 0) {
+        badge.innerText = labelText;
+        badge.style.display = "inline-block";
+        badge.classList.add("has-unread");
+      } else {
+        badge.style.display = "none";
+        badge.classList.remove("has-unread");
+      }
+    }
+    if (recBadge) {
+      if (count > 0 && currentUser?.role !== "member") {
+        recBadge.innerText = labelText;
+        recBadge.style.display = "inline-block";
+      } else {
+        recBadge.style.display = "none";
+      }
+    }
+    document.title = count > 0 ? `(${labelText}) ${BASE_TITLE}` : BASE_TITLE;
+  }
+
+  function startUnreadListener() {
+    if (unreadUnsubscribe) { unreadUnsubscribe(); unreadUnsubscribe = null; }
+    if (!currentUser) return;
+
+    if (currentUser.role === "member") {
+      unreadUnsubscribe = db.collection(COL_MESSAGES)
+        .where("roomId", "==", currentUser.id)
+        .onSnapshot(snap => {
+          let cnt = 0;
+          snap.docs.forEach(d => {
+            const m = d.data();
+            if (m.senderRole !== "member" && m.isRead === false) cnt++;
+          });
+          updateUnreadBadgeUI(cnt);
+        }, () => {});
+    } else {
+      unreadUnsubscribe = db.collection(COL_MESSAGES)
+        .where("senderRole", "==", "member")
+        .onSnapshot(snap => {
+          const map = {};
+          let cnt = 0;
+          snap.docs.forEach(d => {
+            const m = d.data();
+            if (m.isRead === false) {
+              cnt++;
+              map[m.roomId] = (map[m.roomId] || 0) + 1;
+            }
+          });
+          unreadByMemberMap = map;
+          updateUnreadBadgeUI(cnt);
+
+          const membersView = document.getElementById("aview-members");
+          if (membersView && membersView.style.display !== "none" && allMembersCache.length) {
+            renderAdminMemberList();
+          }
+          const msgModal = document.getElementById("modal-messenger");
+          if (msgModal && msgModal.classList.contains("open")) {
+            const q = (document.getElementById("admin-chat-member-search")?.value || "").trim().toLowerCase();
+            renderAdminChatMemberSelect(q);
+          }
+        }, () => {});
+    }
+  }
 
   async function enterMemberView() {
     document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
     document.getElementById("view-member").classList.add("active");
     document.getElementById("floating-msg-btn").style.display="flex";
     document.getElementById("floating-msg-label").innerText="선생님께 쪽지";
+    startUnreadListener();
     await refreshMemberProfile();
     renderCalendar("member");
   }
@@ -913,7 +1050,7 @@
     loadMemberMyBookings();
   }
 
- async function enterAdminView() {
+  async function enterAdminView() {
     document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
     document.getElementById("view-admin").classList.add("active");
     const isMaster = currentUser.role === "master";
@@ -924,6 +1061,7 @@
     document.getElementById("floating-msg-label").innerText="회원 쪽지";
     await loadAllMembersCache();
     await loadStaffList();
+    startUnreadListener();
     switchAdminTab("cal");
   }
 
@@ -990,6 +1128,7 @@
       const mSvg = getPixelCharacter("master", mGender, masterLv, true);
       const pSvg = getPixelCharacter("pet", mGender, seasonLv, true);
       const inactive = isLongTermInactive(m);
+      const uCnt = unreadByMemberMap[m.id] || 0;
       
       box.innerHTML += `
         <div class="class-card" style="display:flex; justify-content:space-between; align-items:center;">
@@ -1009,7 +1148,9 @@
             </div>
           </div>
           <div style="display:flex; gap:5px; flex-shrink:0;">
-            <button type="button" class="btn-green btn-sm" onclick="openMessengerModal('${m.id}')">쪽지</button>
+            <button type="button" class="btn-green btn-sm" style="display:inline-flex; align-items:center; gap:4px;" onclick="openMessengerModal('${m.id}')">
+              <span>쪽지</span>${uCnt > 0 ? `<span class="unread-badge" style="font-size:10px; padding:1px 5px;">${uCnt}</span>` : ''}
+            </button>
             <button type="button" class="btn-indigo btn-sm" onclick="openEditMemberModal('${m.id}')">수정</button>
           </div>
         </div>`;
@@ -1186,7 +1327,7 @@
     renderCalendar("admin");
   }
 
-async function renderAdminClassesForDate(ds) {
+  async function renderAdminClassesForDate(ds) {
     document.getElementById("admin-selected-date-label").innerText = ds;
     const box = document.getElementById("admin-class-list"); box.innerHTML="";
     const dc = monthClassesCache.filter(c=>c.date===ds).sort((a,b)=>a.time.localeCompare(b.time));
@@ -1323,7 +1464,7 @@ async function renderAdminClassesForDate(ds) {
     } catch (e) {
       alert("수업 수정 중 오류: " + e.message);
     }
-  }  
+  }
 
   async function adminProxyBook(cid) {
     const mid = document.getElementById(`prx-${cid}`).value; if(!mid) return;
@@ -1335,6 +1476,7 @@ async function renderAdminClassesForDate(ds) {
     await db.collection(COL_MEMBERS).doc(m.id).update({remainingSessions:m.remainingSessions-1, seasonExp:nx, seasonLevel:calcSeasonLevel(nx)});
     await addAuditLog("대리 예약", `${m.name} 회원 -> ${c.date} ${c.title}`);
     alert("대리예약 완료"); await loadAllMembersCache(); renderCalendar("admin");
+    if (currentUser?.role === "master" && typeof loadAdminDataCenter === "function") loadAdminDataCenter();
   }
 
   async function adminCancelBooking(bid, cid, mid) {
@@ -1348,6 +1490,7 @@ async function renderAdminClassesForDate(ds) {
     }
     await addAuditLog("직권 취소", `예약ID ${bid} 취소 및 횟수 복구`);
     alert("취소 완료"); await loadAllMembersCache(); renderCalendar("admin");
+    if (currentUser?.role === "master" && typeof loadAdminDataCenter === "function") loadAdminDataCenter();
   }
 
   function openAdminAddMemberModal() {
@@ -1449,7 +1592,8 @@ async function renderAdminClassesForDate(ds) {
     }
   }
 
-function renderAdminChatMemberSelect(q = "") {
+  // ==================== 쪽지함 (검색+스크롤 동시 지원 & 실시간 카톡 '1' 읽음 표시) ====================
+  function renderAdminChatMemberSelect(q = "") {
     const sel = document.getElementById("admin-chat-member-select");
     if (!sel) return;
     const curId = document.getElementById("admin-chat-selected-id").value;
@@ -1464,9 +1608,11 @@ function renderAdminChatMemberSelect(q = "") {
     const headerText = q
       ? `- 검색 결과 ${matches.length}명 (스크롤 선택) -`
       : `- 전체 회원 스크롤 선택 (${allMembersCache.length}명) -`;
-    sel.innerHTML = `<option value="">${headerText}</option>` + matches.map(m =>
-      `<option value="${m.id}" ${m.id === curId ? "selected" : ""}>${m.name} (${m.phone || ''})</option>`
-    ).join("");
+    sel.innerHTML = `<option value="">${headerText}</option>` + matches.map(m => {
+      const uCnt = unreadByMemberMap[m.id] || 0;
+      const prefix = uCnt > 0 ? `🔴[새쪽지 ${uCnt}] ` : "";
+      return `<option value="${m.id}" ${m.id === curId ? "selected" : ""}>${prefix}${m.name} (${m.phone || ''})</option>`;
+    }).join("");
   }
 
   async function openMessengerModal(preselectMemberId = null) {
@@ -1511,12 +1657,14 @@ function renderAdminChatMemberSelect(q = "") {
     if (!matches.length) {
       resBox.innerHTML = "<div style='padding:8px; font-size:12px; color:#64748b;'>일치하는 회원이 없습니다.</div>";
     } else {
-      resBox.innerHTML = matches.map(m => `
-        <div onclick="selectAdminChatMember('${m.id}')" style="padding:8px 10px; font-size:13px; font-weight:700; cursor:pointer; border-bottom:1px solid #f1f5f9; display:flex; justify-content:space-between; align-items:center;">
-          <span>${m.name}</span>
-          <span style="font-size:11px; color:#64748b;">${m.phone}</span>
-        </div>
-      `).join("");
+      resBox.innerHTML = matches.map(m => {
+        const uCnt = unreadByMemberMap[m.id] || 0;
+        return `
+          <div onclick="selectAdminChatMember('${m.id}')" style="padding:8px 10px; font-size:13px; font-weight:700; cursor:pointer; border-bottom:1px solid #f1f5f9; display:flex; justify-content:space-between; align-items:center;">
+            <span>${m.name} ${uCnt > 0 ? `<span class="unread-badge" style="font-size:10px; padding:1px 5px; margin-left:4px;">${uCnt}</span>` : ''}</span>
+            <span style="font-size:11px; color:#64748b;">${m.phone}</span>
+          </div>`;
+      }).join("");
     }
     resBox.style.display = "block";
   }
@@ -1532,36 +1680,75 @@ function renderAdminChatMemberSelect(q = "") {
     if (sel) sel.value = m.id;
     document.getElementById("admin-chat-selected-badge").innerText = `💬 현재 대화 상대: ${m.name} (${m.phone})`;
     loadChatRoomMessages();
-  }  
+  }
 
-  async function loadChatRoomMessages() {
+  function loadChatRoomMessages() {
+    if (chatRoomUnsubscribe) { chatRoomUnsubscribe(); chatRoomUnsubscribe = null; }
     const box = document.getElementById("kakao-chat-box");
-    box.innerHTML = "<p style='text-align:center; font-size:12px; color:#475569; margin-top:20px;'>대화 불러오는 중...</p>";
     const targetMemberId = (currentUser.role === "member") ? currentUser.id : document.getElementById("admin-chat-selected-id").value;
+
     if (!targetMemberId) {
-      box.innerHTML = "<p style='text-align:center; font-size:12px; color:#475569; margin-top:20px;'>위 검색창에서 대화할 회원을 선택하세요.</p>";
+      if (currentUser.role !== "member" && totalUnreadCount > 0) {
+        box.innerHTML = `
+          <div style="text-align:center; margin-top:40px;">
+            <p style="font-size:13px; font-weight:800; color:#dc2626; margin-bottom:10px;">🔔 읽지 않은 새 쪽지가 ${totalUnreadCount}건 도착했습니다!</p>
+            <button type="button" class="btn-danger btn-sm" onclick="showReceivedMessages()">📥 받은 쪽지 바로 확인하기</button>
+          </div>`;
+      } else {
+        box.innerHTML = "<p style='text-align:center; font-size:12px; color:#475569; margin-top:20px;'>위 검색창 또는 스크롤 목록에서 대화할 회원을 선택하세요.</p>";
+      }
       return;
     }
-    try {
-      const snap = await db.collection(COL_MESSAGES).where("roomId", "==", targetMemberId).get();
-      const msgs = snap.docs.map(d => d.data()).sort((a, b) => (a.createdAt || "").localeCompare(b.createdAt || ""));
-      if (!msgs.length) {
-        box.innerHTML = "<p style='text-align:center; font-size:12px; color:#475569; margin-top:20px;'>주고받은 쪽지가 없습니다. 첫 메시지를 보내보세요!</p>";
-        return;
-      }
-      box.innerHTML = msgs.map(m => {
-        const isMine = (currentUser.role === "member" && m.senderRole === "member") || (currentUser.role !== "member" && m.senderRole !== "member");
-        return `
-          <div class="msg-row ${isMine ? 'mine' : 'theirs'}">
-            ${!isMine ? `<div class="msg-sender">${m.senderName}</div>` : ''}
-            <div class="msg-bubble">${m.text}</div>
-            <div class="msg-time">${(m.createdAt || "").replace("T", " ").slice(5, 16)}</div>
-          </div>`;
-      }).join("");
-      box.scrollTop = box.scrollHeight;
-    } catch (e) {
-      box.innerHTML = `<p style="font-size:12px; color:#ef4444;">오류: ${e.message}</p>`;
-    }
+
+    box.innerHTML = "<p style='text-align:center; font-size:12px; color:#475569; margin-top:20px;'>대화 불러오는 중...</p>";
+
+    chatRoomUnsubscribe = db.collection(COL_MESSAGES)
+      .where("roomId", "==", targetMemberId)
+      .onSnapshot(snap => {
+        const modal = document.getElementById("modal-messenger");
+        if (!modal || !modal.classList.contains("open")) return;
+
+        const msgs = snap.docs
+          .map(d => ({ id: d.id, ref: d.ref, ...d.data() }))
+          .sort((a, b) => (a.createdAt || "").localeCompare(b.createdAt || ""));
+
+        // 상대방이 보낸 안읽은 메시지 자동 읽음 처리
+        const unreadToMark = msgs.filter(m => {
+          const isMine = (currentUser.role === "member" && m.senderRole === "member") ||
+                         (currentUser.role !== "member" && m.senderRole !== "member");
+          return !isMine && m.isRead === false;
+        });
+
+        if (unreadToMark.length > 0) {
+          const batch = db.batch();
+          unreadToMark.forEach(m => batch.update(m.ref, { isRead: true }));
+          batch.commit().catch(() => {});
+        }
+
+        if (!msgs.length) {
+          box.innerHTML = "<p style='text-align:center; font-size:12px; color:#475569; margin-top:20px;'>주고받은 쪽지가 없습니다. 첫 메시지를 보내보세요!</p>";
+          return;
+        }
+
+        box.innerHTML = msgs.map(m => {
+          const isMine = (currentUser.role === "member" && m.senderRole === "member") ||
+                         (currentUser.role !== "member" && m.senderRole !== "member");
+          const showUnreadOne = isMine && m.isRead === false;
+          const timeStr = (m.createdAt || "").replace("T", " ").slice(5, 16);
+          return `
+            <div class="msg-row ${isMine ? 'mine' : 'theirs'}">
+              ${!isMine ? `<div class="msg-sender">${escapeHtml(m.senderName)}</div>` : ''}
+              <div class="msg-bubble-wrap">
+                ${showUnreadOne ? `<span class="msg-unread-one">1</span>` : ''}
+                <div class="msg-bubble">${escapeHtml(m.text)}</div>
+              </div>
+              <div class="msg-time">${timeStr}</div>
+            </div>`;
+        }).join("");
+        box.scrollTop = box.scrollHeight;
+      }, e => {
+        box.innerHTML = `<p style="font-size:12px; color:#ef4444;">오류: ${e.message}</p>`;
+      });
   }
 
   async function sendChatMessage() {
@@ -1569,17 +1756,18 @@ function renderAdminChatMemberSelect(q = "") {
     const text = input.value.trim();
     if (!text) return;
     const targetMemberId = (currentUser.role === "member") ? currentUser.id : document.getElementById("admin-chat-selected-id").value;
-    if (!targetMemberId) return alert("대화할 회원을 검색해서 선택해주세요.");
+    if (!targetMemberId) return alert("대화할 회원을 검색하거나 목록에서 선택해주세요.");
 
+    input.value = "";
     await db.collection(COL_MESSAGES).add({
       roomId: targetMemberId,
       senderRole: currentUser.role,
       senderName: currentUser.name || (currentUser.role === "member" ? "회원" : "선생님"),
       text,
+      isRead: false,
       createdAt: new Date().toISOString()
     });
-    input.value = "";
-    loadChatRoomMessages();
+    if (!chatRoomUnsubscribe) loadChatRoomMessages();
   }
 
   async function sendBroadcastMessage() {
@@ -1591,6 +1779,7 @@ function renderAdminChatMemberSelect(q = "") {
     if (!confirm(`총 ${targets.length}명의 회원에게 단체 공지 쪽지를 발송할까요?`)) return;
 
     const batch = db.batch();
+    const nowIso = new Date().toISOString();
     targets.forEach(m => {
       const ref = db.collection(COL_MESSAGES).doc();
       batch.set(ref, {
@@ -1598,13 +1787,13 @@ function renderAdminChatMemberSelect(q = "") {
         senderRole: "master",
         senderName: `📢 [공지] ${currentUser.name || '오름 GX'}`,
         text,
-        createdAt: new Date().toISOString()
+        isRead: false,
+        createdAt: nowIso
       });
     });
     await batch.commit();
     document.getElementById("broadcast-text").value = "";
     alert(`${targets.length}명에게 단체 쪽지 발송이 완료되었습니다!`);
-    loadChatRoomMessages();
   }
 
   async function showReceivedMessages() {
@@ -1616,17 +1805,30 @@ function renderAdminChatMemberSelect(q = "") {
       const snap = await db.collection(COL_MESSAGES).where("senderRole", "==", "member").get();
       const msgs = snap.docs.map(d => d.data()).sort((a,b) => (b.createdAt||"").localeCompare(a.createdAt||""));
       
+      const unreadMap = {};
       const senders = [];
       const seen = new Set();
       for (const m of msgs) {
+        if (m.isRead === false) {
+          unreadMap[m.roomId] = (unreadMap[m.roomId] || 0) + 1;
+        }
         if (!seen.has(m.roomId)) {
           seen.add(m.roomId);
           senders.push(m);
         }
       }
+
+      // 안 읽은 쪽지가 있는 회원을 최상단으로 정렬
+      senders.sort((a, b) => {
+        const ua = unreadMap[a.roomId] || 0;
+        const ub = unreadMap[b.roomId] || 0;
+        if (ua > 0 && ub === 0) return -1;
+        if (ua === 0 && ub > 0) return 1;
+        return (b.createdAt || "").localeCompare(a.createdAt || "");
+      });
       
       if (!senders.length) {
-        resBox.innerHTML = "<div style='padding:8px; font-size:12px; color:#64748b; text-align:center;'>새로 받은 쪽지가 없습니다.</div>";
+        resBox.innerHTML = "<div style='padding:8px; font-size:12px; color:#64748b; text-align:center;'>받은 쪽지가 없습니다.</div>";
         return;
       }
       
@@ -1635,18 +1837,23 @@ function renderAdminChatMemberSelect(q = "") {
         const mName = member ? member.name : msg.senderName;
         const mPhone = member ? member.phone : "";
         const timeStr = (msg.createdAt||"").replace("T", " ").slice(5, 16);
+        const uCnt = unreadMap[msg.roomId] || 0;
         return `
-          <div onclick="selectAdminChatMember('${msg.roomId}')" style="padding:10px; font-size:13px; font-weight:700; cursor:pointer; border-bottom:1px solid #f1f5f9; display:flex; justify-content:space-between; align-items:center; background:#fdfbf7;">
+          <div onclick="selectAdminChatMember('${msg.roomId}')" style="padding:10px; font-size:13px; font-weight:700; cursor:pointer; border-bottom:1px solid #f1f5f9; display:flex; justify-content:space-between; align-items:center; gap:8px; background:${uCnt > 0 ? '#fffbeb' : '#fdfbf7'}; ${uCnt > 0 ? 'border-left:4px solid #dc2626;' : ''}">
             <div style="flex:1; overflow:hidden;">
-              <div style="color:var(--primary); margin-bottom:2px;">👤 ${mName} <span style="font-size:11px; color:#64748b; font-weight:400;">${mPhone}</span></div>
-              <div style="font-size:11px; color:#475569; font-weight:400; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:90%;">${msg.text}</div>
+              <div style="color:var(--primary); margin-bottom:2px; display:flex; align-items:center; gap:5px;">
+                <span>👤 ${escapeHtml(mName)}</span>
+                <span style="font-size:11px; color:#64748b; font-weight:400;">${escapeHtml(mPhone)}</span>
+                ${uCnt > 0 ? `<span class="unread-badge" style="font-size:10px; padding:1px 6px;">${uCnt}</span>` : ''}
+              </div>
+              <div style="font-size:11px; color:#475569; font-weight:${uCnt > 0 ? '700' : '400'}; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(msg.text)}</div>
             </div>
             <span style="font-size:10px; color:#94a3b8; white-space:nowrap;">${timeStr}</span>
           </div>
         `;
       }).join("");
       
-      resBox.innerHTML = `<div style="font-size:11px; font-weight:900; color:#dc2626; padding:6px 10px; background:#fee2e2; border-radius:6px; margin-bottom:4px; text-align:center;">📥 회원들이 보낸 최근 쪽지 목록</div>` + html;
+      resBox.innerHTML = `<div style="font-size:11px; font-weight:900; color:#dc2626; padding:6px 10px; background:#fee2e2; border-radius:6px; margin-bottom:4px; text-align:center;">📥 회원들이 보낸 최근 쪽지 목록 (안읽음 우선)</div>` + html;
     } catch (e) {
       resBox.innerHTML = `<div style='padding:8px; font-size:12px; color:#ef4444;'>오류: ${e.message}</div>`;
     }
@@ -1748,8 +1955,13 @@ function renderAdminChatMemberSelect(q = "") {
   }
 
   function openModal(id) { document.getElementById(id).classList.add("open"); if(id==='modal-level-guide') renderLevelGuideModal(); }
-  function closeModal(id) { document.getElementById(id).classList.remove("open"); }
-
+  function closeModal(id) {
+    document.getElementById(id).classList.remove("open");
+    if (id === "modal-messenger" && chatRoomUnsubscribe) {
+      chatRoomUnsubscribe();
+      chatRoomUnsubscribe = null;
+    }
+  }
 </script>
 </body>
 </html>
